@@ -1,0 +1,176 @@
+{
+  "info": {
+    "name": "Real-Time Polling Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "b9c79f96-7c2d-4b55-a7b0-rtpoll-collection"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"you@example.com\",\n  \"password\": \"Secret123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let json = pm.response.json();",
+                  "if (json && json.token) { pm.environment.set('token', json.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"you@example.com\",\n  \"password\": \"Secret123!\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Organizer (requires Bearer token)",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+      "item": [
+        {
+          "name": "Create Session",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/organizer/sessions?title={{title}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "organizer", "sessions"],
+              "query": [ { "key": "title", "value": "{{title}}" } ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let json = pm.response.json();",
+                  "if (json && json.id) { pm.environment.set('sessionId', json.id); pm.environment.set('joinCode', json.joinCode); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start Session",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/organizer/sessions/{{sessionId}}/start",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "organizer", "sessions", "{{sessionId}}", "start"]
+            }
+          }
+        },
+        {
+          "name": "Add Question",
+          "request": {
+            "method": "POST",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/organizer/sessions/{{sessionId}}/questions?text={{questionText}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "organizer", "sessions", "{{sessionId}}", "questions"],
+              "query": [ { "key": "text", "value": "{{questionText}}" } ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  \"Option A\",\n  \"Option B\"\n]"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public",
+      "item": [
+        {
+          "name": "Get Session by joinCode",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/sessions/{{joinCode}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "sessions", "{{joinCode}}"]
+            }
+          }
+        },
+        {
+          "name": "Vote",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/sessions/{{joinCode}}/vote",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "sessions", "{{joinCode}}", "vote"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"participantId\": \"device-123\",\n  \"answers\": { \"{{questionId}}\": {{optionId}} }\n}"
+            }
+          }
+        },
+        {
+          "name": "Results",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/results/sessions/{{joinCode}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "results", "sessions", "{{joinCode}}"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "title", "value": "My Poll" },
+    { "key": "sessionId", "value": "" },
+    { "key": "joinCode", "value": "" },
+    { "key": "questionText", "value": "Your favorite?" },
+    { "key": "questionId", "value": "" },
+    { "key": "optionId", "value": "" }
+  ]
+}
+
+
